@@ -7,7 +7,13 @@ import java.util.Map;
 public class RateLimiter implements RateLimiterInterface{
 
     Map<String,RateLimitInfo> rateLimitInfoMap = new HashMap<>();
-    int windowSize = 100;
+    int windowSize;
+    int limit;
+
+    public RateLimiter(int windowSize, int limit) {
+        this.windowSize = windowSize;
+        this.limit = limit;
+    }
 
     @Override
     public boolean allow(String userId) {
@@ -15,23 +21,24 @@ public class RateLimiter implements RateLimiterInterface{
         RateLimitInfo rateLimitInfo = rateLimitInfoMap.get(userId);
         Date date = new Date();
         long now = date.getTime();
-        int limit = 10;
+
         if(rateLimitInfo == null)
         {
             rateLimitInfoMap.put(userId,new RateLimitInfo(now,1));
-        }
-
-        if(now - rateLimitInfo.windowStart >= windowSize)
-        {
-            rateLimitInfo.windowStart = now;
-            rateLimitInfo.requestCount = 1;
             return true;
         }
 
-        if(rateLimitInfo.requestCount < limit)
-        {
-            rateLimitInfo.requestCount++;
-            return true;
+        else {
+            if (now - rateLimitInfo.windowStart >= windowSize) {
+                rateLimitInfo.windowStart = now;
+                rateLimitInfo.requestCount = 1;
+                return true;
+            }
+
+            if (rateLimitInfo.requestCount < limit) {
+                rateLimitInfo.requestCount++;
+                return true;
+            }
         }
         return false;
     }
